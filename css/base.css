@@ -1,25 +1,25 @@
 :root {
-  --bg-app: #14161b;
-  --bg-sidebar: #181b21;
-  --bg-terminal: #1f2229;
-  --bg-card: #20242c;
-  --bg-hover: #282d37;
-  --border-color: #2d323e;
-  --border-focus: #367bf0;
+  --bg-app: #0B1120;
+  --bg-sidebar: #151F32;
+  --bg-terminal: #0B1120;
+  --bg-card: #1E293B;
+  --bg-hover: #26354D;
+  --border-color: #2A3A54;
+  --border-focus: #3B82F6;
 
-  --text-primary: #e5e9f0;
-  --text-secondary: #9aa5b4;
-  --text-muted: #636d83;
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
 
-  --kali-blue: #4c8bf5;
-  --kali-teal: #2dd4bf;
-  --kali-cyan: #56b6c2;
-  --kali-green: #4ade80;
-  --kali-yellow: #facc15;
-  --kali-red: #f87171;
+  --kali-blue: #3B82F6;
+  --kali-teal: #10B981;
+  --kali-cyan: #38BDF8;
+  --kali-green: #10B981;
+  --kali-yellow: #F59E0B;
+  --kali-red: #EF4444;
 
-  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "Cascadia Mono", "Fira Code", Consolas, "Courier New", monospace;
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
 }
 
 * {
@@ -34,7 +34,7 @@ html, body {
   background-color: var(--bg-app);
   color: var(--text-primary);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 13.5px;
   line-height: 1.5;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
@@ -47,14 +47,15 @@ html, body {
   width: 100vw;
 }
 
-/* Top Kali Window Header */
+/* Tactical Top Bar */
 .app-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 8px 16px;
-  background-color: #111318;
+  background-color: var(--bg-sidebar);
   border-bottom: 1px solid var(--border-color);
+  gap: 12px;
   flex-shrink: 0;
 }
 
@@ -62,73 +63,111 @@ html, body {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text-primary);
 }
 
 .kali-dragon-badge {
-  background: var(--kali-blue);
-  color: #fff;
+  background: rgba(59, 130, 246, 0.16);
+  border: 1px solid var(--kali-blue);
+  color: var(--kali-blue);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 4px;
-  letter-spacing: 0.5px;
+  padding: 4px 9px;
+  border-radius: 5px;
+  letter-spacing: 0.6px;
+}
+
+.operator-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.rank-badge {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--kali-yellow);
+}
+
+.sub-net {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+/* Gamification HUD */
+.gamification-hud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  padding: 4px 10px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.hud-label { color: var(--text-secondary); }
+.hud-streak strong { color: var(--kali-yellow); }
+.hud-badges strong { color: var(--kali-green); }
+
+.hud-xp-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  padding: 4px 10px;
+  border-radius: 6px;
+  width: 170px;
+}
+
+.hud-xp-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-secondary);
+  margin-bottom: 3px;
+}
+
+.hud-xp-top strong { color: var(--kali-yellow); }
+
+.hud-xp-bar {
+  height: 5px;
+  background: var(--bg-app);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.hud-xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--kali-blue), var(--kali-green));
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .main-layout {
   display: grid;
-  grid-template-columns: 320px 1fr;
+  grid-template-columns: 350px 1fr;
   flex: 1;
   min-height: 0;
   overflow: hidden;
 }
 
-.main-layout.sidebar-hidden {
-  grid-template-columns: 1fr;
-}
+.main-layout.sidebar-hidden { grid-template-columns: 1fr; }
+.main-layout.sidebar-hidden .sidebar { display: none; }
 
-.main-layout.sidebar-hidden .sidebar {
-  display: none;
-}
-
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--bg-terminal);
-}
-
-::-webkit-scrollbar-thumb {
-  background: #353b49;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #4b5366;
-}
-
-@media (max-width: 900px) {
-  .main-layout {
-    grid-template-columns: 260px 1fr;
-  }
-}
-
-@media (max-width: 680px) {
-  .main-layout {
-    grid-template-columns: 1fr;
-    grid-template-rows: 210px 1fr;
-  }
-}
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: var(--bg-app); }
+::-webkit-scrollbar-thumb { background: #2A3A54; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--kali-blue); }

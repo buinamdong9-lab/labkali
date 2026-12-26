@@ -199,7 +199,7 @@ window.LabData.SCENARIOS = {
   },
   vsftpd_backdoor_remediation: {
     id: "vsftpd_backdoor_remediation",
-    name: "Task 11: Phát hiện & Đóng Cửa Hậu Dịch vụ FTP (vsftpd 2.3.4)",
+    name: "Task 11: Phát hiện & Đóng Backdoor Dịch vụ FTP (vsftpd 2.3.4)",
     description: "Thu thập banner cổng 21, quét phát hiện Backdoor vsftpd 2.3.4 (mở shell ẩn tại 6200/tcp), dừng dịch vụ và kiểm chứng sau khắc phục",
     targetNode: "ubuntu",
     commands: [
@@ -214,6 +214,41 @@ window.LabData.SCENARIOS = {
     placeholder: "VD: 6200",
     answers: ["6200", "6200/tcp", "cổng 6200", "port 6200"],
     hint: "Chạy 'nmap -p6200 192.168.100.20' để xác minh cổng ẩn lm-x đang mở."
+  },
+  nfs_hardening: {
+    id: "nfs_hardening",
+    name: "Task 12: Kiểm toán & Cô lập NFS Export (Port 111/2049)",
+    description: "Quét rpcbind (111) & NFS (2049), phát hiện chia sẻ mở rộng (/ *) bằng Nmap NSE (nfs-showmount, nfs-ls) & showmount -e, sau đó cô lập cổng và tái kiểm chứng",
+    targetNode: "win7",
+    commands: [
+      "nmap -sV -p 111,2049 --reason 192.168.202.141",
+      "nmap -p 111,2049 --script nfs-showmount,nfs-ls 192.168.202.141",
+      "showmount -e 192.168.202.141",
+      "sudo iptables -A INPUT -p tcp --dport 111 -j REJECT && sudo iptables -A INPUT -p tcp --dport 2049 -j REJECT",
+      "nmap -p 111,2049 --script nfs-showmount 192.168.202.141"
+    ],
+    question: "Thư mục nào bị máy chủ 192.168.202.141 chia sẻ mở rộng cho toàn mạng (*) qua NFS?",
+    placeholder: "VD: / (hoặc / *)",
+    answers: ["/", "/ *", "root", "thư mục gốc"],
+    hint: "Chạy 'nmap -p 111,2049 --script nfs-showmount,nfs-ls 192.168.202.141' hoặc 'showmount -e 192.168.202.141' và xem dòng Export list."
+  },
+  ssh_tunnel_mysql: {
+    id: "ssh_tunnel_mysql",
+    name: "Task 13: SSH Dynamic Tunnel (-D 1080) & Kiểm toán MySQL (3306)",
+    description: "Kiểm tra cấu hình proxychains4, mở đường hầm SOCKS5 (-D 1080) sang 192.168.56.104, quét dịch vụ & kiểm toán MySQL (3306) bằng Nmap NSE qua proxy",
+    targetNode: "win7",
+    commands: [
+      "nmap -sV -p 22 192.168.56.104",
+      "tail -n 5 /etc/proxychains4.conf",
+      "ssh -N -D 1080 -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedKeyTypes=+ssh-rsa -o MACs=+hmac-sha1,hmac-md5 msfadmin@192.168.56.104 &",
+      "ss -tlnp | grep 1080",
+      "proxychains4 nmap -sT -Pn -p 21,22,80,3306 -sV 192.168.56.104",
+      "proxychains4 nmap -sT -Pn -p 3306 --script mysql-info,mysql-variables 192.168.56.104"
+    ],
+    question: "Cờ Nmap nào bắt buộc dùng khi quét TCP xuyên qua SOCKS5 proxy (proxychains4)?",
+    placeholder: "VD: -sT -Pn",
+    answers: ["-st -pn", "-st", "tcp connect", "-pn -st"],
+    hint: "SOCKS5 chỉ chuyển tiếp luồng TCP nên cần dùng TCP Connect scan (-sT) kết hợp bỏ qua ping (-Pn)."
   }
 };
 

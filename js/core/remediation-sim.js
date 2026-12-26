@@ -2,11 +2,13 @@ window.RemediationSim = (function () {
   let smbFixed = false;
   let ftpStopped = false;
   let ftpDisabled = false;
+  let nfsIsolated = false;
 
   function resetState() {
     smbFixed = false;
     ftpStopped = false;
     ftpDisabled = false;
+    nfsIsolated = false;
   }
 
   function handleRemediationCmd(cmd, lower) {
@@ -104,6 +106,56 @@ PORT     STATE SERVICE
       return { output: window.LabData.COMMANDS["nmap -p6200 192.168.100.20"], ok: true };
     }
 
+    // 4. NFS Port 111 / 2049 Audit & Isolation scenario
+    if (lower.includes("iptables") && (lower.includes("111") || lower.includes("2049"))) {
+      nfsIsolated = true;
+      return {
+        output: window.LabData.COMMANDS["sudo iptables -A INPUT -p tcp --dport 111 -j REJECT && sudo iptables -A INPUT -p tcp --dport 2049 -j REJECT"],
+        ok: true
+      };
+    }
+    if (lower.includes("showmount -e") && cmd.includes("192.168.202.141")) {
+      if (nfsIsolated) {
+        return {
+          output: `clnt_create: RPC: Port mapper failure - Unable to receive: errno 111 (Connection refused)\n[✓] Kết nối NFS/RPC tới 192.168.202.141 đã bị từ chối.`,
+          ok: true
+        };
+      }
+      return { output: window.LabData.COMMANDS["showmount -e 192.168.202.141"], ok: true };
+    }
+    if ((lower.includes("nfs-showmount") || lower.includes("nfs-ls")) && cmd.includes("192.168.202.141")) {
+      if (nfsIsolated) {
+        return { output: window.LabData.COMMANDS["nmap -p 111,2049 --script nfs-showmount 192.168.202.141"], ok: true };
+      }
+      return { output: window.LabData.COMMANDS["nmap -p 111,2049 --script nfs-showmount,nfs-ls 192.168.202.141"], ok: true };
+    }
+    if (lower.includes("111,2049") && lower.includes("nmap")) {
+      if (nfsIsolated) {
+        return { output: window.LabData.COMMANDS["nmap -p 111,2049 --script nfs-showmount 192.168.202.141"], ok: true };
+      }
+      return { output: window.LabData.COMMANDS["nmap -sV -p 111,2049 --reason 192.168.202.141"], ok: true };
+    }
+
+    // 5. SSH Dynamic Tunnel (-D 1080) & MySQL Audit via Proxychains
+    if (lower.includes("proxychains4.conf")) {
+      return { output: window.LabData.COMMANDS["tail -n 5 /etc/proxychains4.conf"], ok: true };
+    }
+    if (lower.includes("-d 1080") && lower.includes("ssh")) {
+      return {
+        output: window.LabData.COMMANDS["ssh -N -D 1080 -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedKeyTypes=+ssh-rsa -o MACs=+hmac-sha1,hmac-md5 msfadmin@192.168.56.104 &"],
+        ok: true
+      };
+    }
+    if (lower.includes("ss -tlnp") && lower.includes("1080")) {
+      return { output: window.LabData.COMMANDS["ss -tlnp | grep 1080"], ok: true };
+    }
+    if (lower.includes("proxychains4") && lower.includes("mysql-info")) {
+      return { output: window.LabData.COMMANDS["proxychains4 nmap -sT -Pn -p 3306 --script mysql-info,mysql-variables 192.168.56.104"], ok: true };
+    }
+    if (lower.includes("proxychains4") && lower.includes("192.168.56.104")) {
+      return { output: window.LabData.COMMANDS["proxychains4 nmap -sT -Pn -p 21,22,80,3306 -sV 192.168.56.104"], ok: true };
+    }
+
     return null;
   }
 
@@ -112,6 +164,7 @@ PORT     STATE SERVICE
     handleRemediationCmd,
     isSmbFixed: () => smbFixed,
     isFtpStopped: () => ftpStopped,
-    isFtpDisabled: () => ftpDisabled
+    isFtpDisabled: () => ftpDisabled,
+    isNfsIsolated: () => nfsIsolated
   };
 })();

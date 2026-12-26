@@ -1,0 +1,12 @@
+# Python virtual environments & bytecode
+ai_pentest_bridge/.venv/
+.venv/
+**/__pycache__/
+*.py[cod]
+
+# Local secrets / VM credentials (use config.example.json instead)
+ai_pentest_bridge/config.json
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db

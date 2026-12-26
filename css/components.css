@@ -1,4 +1,4 @@
-/* Buttons */
+/* Tactical Buttons */
 .btn {
   background: var(--bg-card);
   color: var(--text-primary);
@@ -6,10 +6,10 @@
   padding: 5px 11px;
   font-family: var(--font-ui);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.15s ease;
+  border-radius: 6px;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -17,7 +17,8 @@
 
 .btn:hover:not(:disabled) {
   background: var(--bg-hover);
-  border-color: #454d5f;
+  border-color: var(--kali-blue);
+  transform: translateY(-1px);
 }
 
 .btn:disabled {
@@ -26,25 +27,15 @@
 }
 
 .btn-auto {
-  background: rgba(76, 139, 245, 0.15);
+  background: rgba(59, 130, 246, 0.16);
   border-color: var(--kali-blue);
-  color: #7ab0ff;
-}
-
-.btn-auto:hover:not(:disabled) {
-  background: rgba(76, 139, 245, 0.25);
-  border-color: #7ab0ff;
+  color: #60A5FA;
 }
 
 .btn-danger {
-  background: rgba(248, 113, 113, 0.1);
-  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.45);
   color: var(--kali-red);
-}
-
-.btn-danger:hover:not(:disabled) {
-  background: rgba(248, 113, 113, 0.2);
-  border-color: var(--kali-red);
 }
 
 /* Sidebar */
@@ -59,10 +50,11 @@
 }
 
 .sidebar-section-title {
+  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--kali-yellow);
   letter-spacing: 0.8px;
   margin-bottom: 8px;
 }
@@ -71,8 +63,8 @@
 .topology-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
-  padding: 8px;
+  border-radius: 8px;
+  padding: 9px;
   font-size: 12px;
 }
 
@@ -86,21 +78,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 9px;
-  background: var(--bg-sidebar);
+  padding: 7px 10px;
+  background: var(--bg-app);
   border: 1px solid var(--border-color);
-  border-radius: 4px;
-  transition: all 0.2s ease;
+  border-radius: 6px;
+  transition: all 0.25s ease;
 }
 
 .node-item.active-target {
   border-color: var(--kali-blue);
-  background: rgba(76, 139, 245, 0.08);
+  background: rgba(59, 130, 246, 0.1);
 }
 
 .node-item.compromised {
   border-color: var(--kali-red);
-  background: rgba(248, 113, 113, 0.1);
+  background: rgba(239, 68, 68, 0.12);
 }
 
 .node-ip {
@@ -110,15 +102,16 @@
 }
 
 .node-badge {
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.05);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--bg-card);
   color: var(--text-secondary);
 }
 
-/* Scenario Cards */
+/* Mission Cards */
 .scenario-list {
   display: flex;
   flex-direction: column;
@@ -128,24 +121,32 @@
 .scenario-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
-  padding: 10px;
-  transition: border-color 0.2s ease;
+  border-left: 3px solid var(--kali-yellow);
+  border-radius: 8px;
+  padding: 11px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.scenario-card:hover {
+  border-color: var(--kali-blue);
 }
 
 .scenario-card.active {
   border-color: var(--kali-blue);
+  border-left-color: var(--kali-blue);
+  box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25);
 }
 
 .scenario-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 6px;
   margin-bottom: 5px;
 }
 
 .scenario-title {
-  font-weight: 600;
+  font-weight: 700;
   font-size: 12.5px;
   color: var(--text-primary);
 }
@@ -159,76 +160,79 @@
 .cmd-chip-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .cmd-chip {
   text-align: left;
-  background: #171a20;
-  border: 1px solid #262b36;
-  color: #c9d1d9;
-  padding: 5px 8px;
+  background: var(--bg-app);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 6px 9px;
   font-family: var(--font-mono);
   font-size: 11.5px;
-  border-radius: 4px;
+  border-radius: 5px;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: all 0.15s;
+  transition: all 0.15s ease;
 }
 
 .cmd-chip:hover {
   border-color: var(--kali-blue);
-  background: #1e232c;
-  color: #ffffff;
+  background: var(--bg-sidebar);
+  color: #60A5FA;
 }
 
 .cmd-chip.executed {
-  border-left: 3px solid var(--kali-teal);
-  color: var(--text-secondary);
+  border-left: 3px solid var(--kali-green);
+  color: var(--kali-green);
 }
 
 /* QTerminal Menu Bar & Status */
 .qterminal-menubar {
-  background: #16181e;
-  border-bottom: 1px solid #262a34;
-  padding: 5px 14px;
+  background: var(--bg-sidebar);
+  border-bottom: 1px solid var(--border-color);
+  padding: 6px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12.5px;
-  color: #c0c7d4;
+  font-size: 12px;
+  color: var(--text-secondary);
   user-select: none;
 }
 
 .qterminal-menus {
   display: flex;
-  gap: 16px;
+  gap: 14px;
+  font-family: var(--font-mono);
 }
 
 .qterminal-menus span {
-  cursor: default;
-  padding: 1px 4px;
-  border-radius: 3px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
 }
 
 .qterminal-menus span:hover {
-  background: rgba(255, 255, 255, 0.07);
+  background: var(--bg-card);
+  color: var(--text-primary);
 }
 
 .progress-wrapper {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   color: var(--text-secondary);
 }
 
 .progress-track {
   width: 110px;
   height: 6px;
-  background: #252a34;
+  background: var(--bg-app);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -236,7 +240,7 @@
 .progress-fill {
   height: 100%;
   width: 0%;
-  background: var(--kali-blue);
+  background: linear-gradient(90deg, var(--kali-blue), var(--kali-green));
   transition: width 0.25s ease;
 }
 
@@ -244,44 +248,39 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(11, 17, 32, 0.8);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
 }
 
-.modal-backdrop.hidden {
-  display: none;
-}
+.modal-backdrop.hidden { display: none; }
 
 .modal-box {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  border-radius: 10px;
   width: 90%;
-  max-width: 600px;
+  max-width: 560px;
   padding: 18px;
-  border-radius: 8px;
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 10px;
   margin-bottom: 12px;
 }
 
 .topology-ascii {
-  background: var(--bg-terminal);
+  background: var(--bg-app);
   border: 1px solid var(--border-color);
   padding: 12px;
-  color: var(--text-primary);
+  border-radius: 6px;
   font-family: var(--font-mono);
   font-size: 12px;
-  border-radius: 4px;
+  color: var(--kali-blue);
   overflow-x: auto;
-  margin: 10px 0;
+  margin-top: 10px;
 }

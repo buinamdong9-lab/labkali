@@ -1,11 +1,35 @@
 window.ThmTasks = (function () {
   const solvedTasks = new Set();
+  let operatorXp = 50;
+  let streak = 1;
+  const ranks = ["RECRUIT", "FIELD ANALYST", "TACTICAL OPERATOR", "CYBER SENTINEL", "ELITE COMMANDER"];
+
+  function updateGamificationHud() {
+    const totalTasks = Object.keys(window.LabData.SCENARIOS || {}).length || 11;
+    const lvl = Math.min(5, Math.floor(operatorXp / 250) + 1);
+    const nextCap = lvl * 250;
+    const pct = Math.min(100, Math.round((operatorXp / nextCap) * 100));
+
+    const elLvl = document.getElementById("hudLevel");
+    const elXpVal = document.getElementById("hudXpVal");
+    const elXpFill = document.getElementById("hudXpFill");
+    const elStreak = document.getElementById("hudStreak");
+    const elBadges = document.getElementById("hudBadges");
+    const elRank = document.getElementById("operatorRank");
+
+    if (elLvl) elLvl.textContent = String(lvl).padStart(2, "0");
+    if (elXpVal) elXpVal.textContent = `${operatorXp} / ${nextCap} XP`;
+    if (elXpFill) elXpFill.style.width = `${pct}%`;
+    if (elStreak) elStreak.textContent = String(streak);
+    if (elBadges) elBadges.textContent = `${ Math.max(1, solvedTasks.size)}/${totalTasks}`;
+    if (elRank) elRank.textContent = `RANK: ${ranks[lvl - 1]}`;
+  }
 
   function buildTaskQaHtml(sc) {
     if (!sc.question) return "";
     return `
       <div class="thm-qa-box" data-task="${sc.id}">
-        <div class="thm-question">🚩 ${sc.question}</div>
+        <div class="thm-question">🎯 MISSION OBJECTIVE (+150 XP): ${sc.question}</div>
         <div class="thm-input-row">
           <input
             type="text"
@@ -14,8 +38,8 @@ window.ThmTasks = (function () {
             placeholder="${sc.placeholder || "Answer..."}"
             autocomplete="off"
           />
-          <button class="btn btn-thm-submit" data-submit="${sc.id}">Submit</button>
-          <button class="btn btn-thm-hint" data-hint="${sc.id}" title="Xem gợi ý">💡</button>
+          <button class="btn btn-thm-submit" data-submit="${sc.id}">Verify</button>
+          <button class="btn btn-thm-hint" data-hint="${sc.id}" title="Xem gợi ý chiến thuật">💡</button>
         </div>
         <div class="thm-feedback hidden" id="fb-${sc.id}"></div>
       </div>
@@ -55,9 +79,14 @@ window.ThmTasks = (function () {
 
     fb.classList.remove("hidden", "thm-hint-text", "thm-wrong", "thm-correct");
     if (isCorrect) {
-      solvedTasks.add(taskId);
+      if (!solvedTasks.has(taskId)) {
+        solvedTasks.add(taskId);
+        operatorXp += 150;
+        streak += 1;
+        updateGamificationHud();
+      }
       fb.classList.add("thm-correct");
-      fb.textContent = "✓ Correct Answer! Đã hoàn thành Task.";
+      fb.textContent = `✓ MISSION ACCOMPLISHED! +150 XP (🔥 Streak x${streak})`;
       input.disabled = true;
       if (card) card.classList.add("task-solved");
       window.LabAudio.playAlertBeep("info");
@@ -65,8 +94,10 @@ window.ThmTasks = (function () {
         onProgressUpdate(solvedTasks.size, Object.keys(window.LabData.SCENARIOS).length);
       }
     } else {
+      streak = 1;
+      updateGamificationHud();
       fb.classList.add("thm-wrong");
-      fb.textContent = "✕ Chưa chính xác. Hãy kiểm tra lại kết quả hoặc bấm 💡.";
+      fb.textContent = "✕ Chưa chính xác. Chuỗi Streak đã reset về 1.";
     }
   }
 
@@ -77,11 +108,14 @@ window.ThmTasks = (function () {
 
     fb.classList.remove("hidden", "thm-wrong", "thm-correct");
     fb.classList.add("thm-hint-text");
-    fb.textContent = `💡 Hint: ${sc.hint}`;
+    fb.textContent = `💡 Tactical Intel: ${sc.hint}`;
   }
 
   function resetAll() {
     solvedTasks.clear();
+    operatorXp = 50;
+    streak = 1;
+    updateGamificationHud();
     document.querySelectorAll(".thm-ans-input").forEach((inp) => {
       inp.value = "";
       inp.disabled = false;
@@ -95,5 +129,5 @@ window.ThmTasks = (function () {
     });
   }
 
-  return { buildTaskQaHtml, handleContainerClick, handleContainerKeydown, resetAll };
+  return { buildTaskQaHtml, handleContainerClick, handleContainerKeydown, resetAll, updateGamificationHud };
 })();
