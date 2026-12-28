@@ -268,6 +268,29 @@ window.LabData.SCENARIOS = {
     placeholder: "VD: user:pass",
     answers: ["msfadmin:msfadmin", "msfadmin / msfadmin", "msfadmin"],
     hint: "Chạy lệnh 'nmap -p 22 --script ssh-brute ... 192.168.56.104' và xem dòng Valid credentials trong mục Accounts."
+  },
+  ftp_port21_anon: {
+    id: "ftp_port21_anon",
+    name: "Task 15: Kiểm thử & Khắc phục FTP Anonymous (Port 21)",
+    description: "Quét cổng 21 (vsftpd 3.0.5), phát hiện lỗi ftp-anon bằng Nmap NSE, đăng nhập ẩn danh tải lab.txt qua ftp & curl, sau đó tắt anonymous_enable=NO và kiểm chứng lại",
+    targetNode: "ubuntu",
+    commands: [
+      "nmap -Pn -sV -p 21 192.168.202.136",
+      "nmap -Pn -p 21 --script ftp-anon 192.168.202.136",
+      "ftp 192.168.202.136",
+      "ls",
+      "get lab.txt",
+      "bye",
+      "cat lab.txt",
+      "curl ftp://anonymous@192.168.202.136/lab.txt",
+      "sudo sed -i 's/anonymous_enable=YES/anonymous_enable=NO/' /etc/vsftpd.conf && sudo systemctl restart vsftpd",
+      "ftp 192.168.202.136",
+      "nmap -Pn -p 21 --script ftp-anon 192.168.202.136"
+    ],
+    question: "Tham số cần sửa trong /etc/vsftpd.conf để chặn đăng nhập FTP ẩn danh là gì?",
+    placeholder: "VD: anonymous_enable=NO",
+    answers: ["anonymous_enable=no", "anonymous_enable = no", "530", "530 permission denied"],
+    hint: "Đặt 'anonymous_enable=NO' trong /etc/vsftpd.conf, khởi động lại vsftpd rồi kiểm thử lại bằng 'ftp 192.168.202.136'."
   }
 };
 
