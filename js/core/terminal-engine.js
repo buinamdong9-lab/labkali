@@ -90,6 +90,8 @@ window.TerminalEngine = (function () {
       prefixHtml = `<span class="subshell-prompt-prefix"><span class="subshell-msf">msf6</span> auxiliary(<span class="subshell-exploit">scanner/ssh/ssh_login_pubkey</span>) &gt;</span>`;
     } else if (currentShell === "ubuntu_ssh") {
       prefixHtml = `<span class="subshell-prompt-prefix" style="color: #4ade80; font-weight: 700;">vboxuser@ubuntu:~$</span>`;
+    } else if (currentShell === "msf_ssh") {
+      prefixHtml = `<span class="subshell-prompt-prefix" style="color: #4ade80; font-weight: 700;">msfadmin@metasploitable:~$</span>`;
     } else if (currentShell === "meterpreter") {
       prefixHtml = `<span class="subshell-prompt-prefix"><span class="subshell-msf">meterpreter</span> &gt;</span>`;
     } else if (currentShell === "cmd") {

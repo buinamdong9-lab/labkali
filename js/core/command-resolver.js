@@ -39,6 +39,7 @@ window.CommandResolver = (function () {
     if (currentShell === "msf_ssh_enum") return window.SshLabSim.resolveInMsfSshEnum(cmd, lower);
     if (currentShell === "msf_ssh_pubkey") return window.SshLabSim.resolveInMsfSshPubkey(cmd, lower);
     if (currentShell === "ubuntu_ssh") return window.SshLabSim.resolveInUbuntuSsh(cmd, lower);
+    if (currentShell === "msf_ssh") return resolveInMsfSsh(cmd, lower);
     if (currentShell === "meterpreter") return resolveInMeterpreter(cmd, lower);
     if (currentShell === "cmd") return resolveInWindowsCmd(cmd, lower);
 
@@ -287,6 +288,40 @@ window.CommandResolver = (function () {
     if (lower === "exit" || lower === "quit") return reply("", true, "meterpreter");
 
     return reply(`'${cmd.split(" ")[0]}' is not recognized as an internal or external command,\noperable program or batch file.`, false);
+  }
+
+  function resolveInMsfSsh(cmd, lower) {
+    if (lower === "id") {
+      return reply("uid=1000(msfadmin) gid=1000(msfadmin) groups=4(adm),20(dialout),24(cdrom),25(floppy),29(audio),30(dip),44(video),46(plugdev),107(fuse),111(lpadmin),112(admin),119(sambashare),1000(msfadmin)");
+    }
+    if (lower === "whoami") return reply("msfadmin");
+    if (lower === "hostname") return reply("metasploitable");
+    if (lower === "pwd") return reply("/home/msfadmin");
+    if (lower === "uname" || lower === "uname -a") {
+      return reply("Linux metasploitable 2.6.24-16-server #1 SMP Thu Apr 10 13:58:00 UTC 2008 i686 GNU/Linux");
+    }
+    if (lower.startsWith("netstat")) {
+      return reply(
+        `(Not all processes could be identified, non-owned process info will not be shown, you would have to be root to see it all.)\n` +
+        `Active Internet connections (only servers)\n` +
+        `Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name\n` +
+        `tcp        0      0 0.0.0.0:21              0.0.0.0:*               LISTEN      -\n` +
+        `tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN      -\n` +
+        `tcp        0      0 0.0.0.0:23              0.0.0.0:*               LISTEN      -\n` +
+        `tcp        0      0 0.0.0.0:80              0.0.0.0:*               LISTEN      -\n` +
+        `tcp        0      0 0.0.0.0:139             0.0.0.0:*               LISTEN      -\n` +
+        `tcp        0      0 0.0.0.0:445             0.0.0.0:*               LISTEN      -\n` +
+        `tcp        0      0 0.0.0.0:3306            0.0.0.0:*               LISTEN      -\n` +
+        `tcp        0      0 0.0.0.0:6667            0.0.0.0:*               LISTEN      -`
+      );
+    }
+    if (lower === "ls" || lower === "ls -la") {
+      return reply("drwxr-xr-x 5 msfadmin msfadmin 4096 Dec 28 10:15 .\ndrwxr-xr-x 6 root     root     4096 Apr 16 2010 ..\n-rw-r--r-- 1 msfadmin msfadmin  220 Apr 16 2010 .bash_logout\n-rw-r--r-- 1 msfadmin msfadmin 2940 Apr 16 2010 .bashrc");
+    }
+    if (lower === "exit" || lower === "logout" || lower === "quit") {
+      return reply("Connection to 192.168.56.104 closed.", true, "kali");
+    }
+    return reply(`bash: ${cmd.split(" ")[0]}: command not found (Gõ 'id', 'netstat -tlpn', 'whoami', 'uname -a', hoặc 'exit')`, false);
   }
 
   return { resolve, resetState };

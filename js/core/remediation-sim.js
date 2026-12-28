@@ -156,6 +156,27 @@ PORT     STATE SERVICE
       return { output: window.LabData.COMMANDS["proxychains4 nmap -sT -Pn -p 21,22,80,3306 -sV 192.168.56.104"], ok: true };
     }
 
+    // 6. SSH Brute-Force (ssh-brute) & Interactive SSH Login (192.168.56.104)
+    if (lower.startsWith("ping ") && cmd.includes("192.168.56.104")) {
+      return { output: window.LabData.COMMANDS["ping -c 3 192.168.56.104"], ok: true };
+    }
+    if (lower.includes("ssh-brute") && cmd.includes("192.168.56.104")) {
+      return {
+        output: window.LabData.COMMANDS["nmap -p 22 --script ssh-brute --script-args userdb=/home/kali/my_users.txt,passdb=/home/kali/my_pass.txt 192.168.56.104"],
+        ok: true
+      };
+    }
+    if (lower.includes("nmap") && lower.includes("-p 22") && cmd.includes("192.168.56.104") && !lower.includes("proxychains")) {
+      return { output: window.LabData.COMMANDS["nmap -sV -p 22 192.168.56.104"], ok: true };
+    }
+    if (lower.startsWith("ssh ") && cmd.includes("msfadmin@192.168.56.104") && !lower.includes("-d 1080")) {
+      return {
+        output: window.LabData.COMMANDS["ssh -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedKeyTypes=+ssh-rsa -o MACs=+hmac-sha1,hmac-md5 msfadmin@192.168.56.104"],
+        ok: true,
+        nextShell: "msf_ssh"
+      };
+    }
+
     return null;
   }
 
